@@ -470,7 +470,7 @@ export function DashboardView() {
                   aria-label="Optional daily areas logged today"
                 >
                   <div
-                    className="h-full rounded-full bg-lavender-strong transition-all"
+                    className="h-full rounded-full bg-lavender-strong transition-[width] duration-200 ease-out"
                     style={{
                       width: `${Math.round((loggedCount / activeTotal) * 100)}%`,
                     }}

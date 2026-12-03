@@ -181,7 +181,7 @@ export function SettingsView() {
     try {
       await restoreBackupAtomically(pendingRestore);
       setPendingRestore(null);
-      setFeedback("Backup restored successfully. All local records have been updated.");
+      setFeedback("Backup restored. All local records have been updated.");
       getStorageStatus().then(setStorage);
     } catch (err) {
       setError(

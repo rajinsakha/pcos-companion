@@ -9,7 +9,7 @@ export const Input = React.forwardRef<
     ref={ref}
     type={type}
     className={cn(
-      "flex min-h-11 w-full rounded-xl border border-border-strong bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/75 focus-visible:outline-2 focus-visible:outline-lavender-strong aria-[invalid=true]:border-urgent-border disabled:cursor-not-allowed disabled:opacity-50",
+      "flex min-h-11 w-full rounded-xl border border-border-strong bg-surface px-3.5 py-2.5 text-base sm:text-sm text-ink placeholder:text-muted/75 focus-visible:outline-2 focus-visible:outline-lavender-strong aria-[invalid=true]:border-urgent-border disabled:cursor-not-allowed disabled:opacity-50",
       className
     )}
     {...props}
@@ -24,7 +24,7 @@ export const Textarea = React.forwardRef<
   <textarea
     ref={ref}
     className={cn(
-      "flex min-h-24 w-full rounded-xl border border-border-strong bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/75 focus-visible:outline-2 focus-visible:outline-lavender-strong aria-[invalid=true]:border-urgent-border disabled:cursor-not-allowed disabled:opacity-50",
+      "flex min-h-24 w-full rounded-xl border border-border-strong bg-surface px-3.5 py-2.5 text-base sm:text-sm text-ink placeholder:text-muted/75 focus-visible:outline-2 focus-visible:outline-lavender-strong aria-[invalid=true]:border-urgent-border disabled:cursor-not-allowed disabled:opacity-50",
       className
     )}
     {...props}
@@ -39,7 +39,7 @@ export const Select = React.forwardRef<
   <select
     ref={ref}
     className={cn(
-      "flex min-h-11 w-full rounded-xl border border-border-strong bg-surface px-3.5 py-2.5 text-sm text-ink focus-visible:outline-2 focus-visible:outline-lavender-strong aria-[invalid=true]:border-urgent-border disabled:cursor-not-allowed disabled:opacity-50",
+      "flex min-h-11 w-full rounded-xl border border-border-strong bg-surface px-3.5 py-2.5 text-base sm:text-sm text-ink focus-visible:outline-2 focus-visible:outline-lavender-strong aria-[invalid=true]:border-urgent-border disabled:cursor-not-allowed disabled:opacity-50",
       className
     )}
     {...props}

@@ -120,7 +120,14 @@
 html {
   background-color: var(--bg-canvas);
   color: var(--text-primary);
+  scroll-padding-block-start: 5rem;
   -webkit-tap-highlight-color: transparent;
+}
+
+.theme-switching *,
+.theme-switching *::before,
+.theme-switching *::after {
+  transition: none !important;
 }
 
 body {
@@ -143,6 +150,10 @@ h1,
 h2,
 h3 {
   text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
 }
 
 a {

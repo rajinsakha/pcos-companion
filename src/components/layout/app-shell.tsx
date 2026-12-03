@@ -147,7 +147,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {/* Desktop Sidebar (distinct tonal layer, sticky full-height) */}
         <aside
           aria-label="Workspace navigation"
-          className="print-hide hidden md:sticky md:top-0 md:flex md:h-dvh md:w-64 md:shrink-0 md:flex-col md:overflow-y-auto md:border-r md:border-border-soft md:bg-sidebar md:px-3.5 md:py-5"
+          className="print-hide hidden md:sticky md:top-0 md:flex md:h-dvh md:w-64 md:shrink-0 md:flex-col md:overflow-y-auto md:overscroll-contain md:border-r md:border-border-soft md:bg-sidebar md:px-3.5 md:py-5"
         >
           <Link href="/" className="mb-6 flex items-center gap-2.5 px-2">
             <BrandLogo size={38} />
@@ -274,7 +274,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
           <main
             id="main-content"
-            className="mx-auto w-full max-w-6xl flex-1 px-4 pb-28 pt-5 md:px-8 md:pb-12 md:pt-8 lg:px-10"
+            tabIndex={-1}
+            className="mx-auto w-full max-w-6xl flex-1 px-4 pb-28 pt-5 focus:outline-none md:px-8 md:pb-12 md:pt-8 lg:px-10"
           >
             {children}
           </main>

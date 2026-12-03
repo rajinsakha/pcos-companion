@@ -385,7 +385,7 @@ export function InsightsView() {
                   : `Inspect ${symptomsInRange.length} underlying symptom entries`}
               </Button>
               {showRawEntries ? (
-                <div className="mt-3 max-h-60 overflow-y-auto divide-y divide-border-soft rounded-xl border border-border-soft bg-surface">
+                <div className="mt-3 max-h-60 overflow-y-auto overscroll-contain divide-y divide-border-soft rounded-xl border border-border-soft bg-surface">
                   {symptomsInRange.map((s) => (
                     <div
                       key={s.id}

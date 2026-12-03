@@ -19,14 +19,20 @@ export function applyThemeToDocument(preference: ThemePreference): "light" | "da
   const effective = resolveEffectiveTheme(preference);
   if (typeof document !== "undefined") {
     const root = document.documentElement;
+    // Suppress color transitions for one frame so theme switches never smear
+    root.classList.add("theme-switching");
     root.classList.toggle("dark", effective === "dark");
     root.style.colorScheme = effective;
+    void root.offsetHeight;
+    requestAnimationFrame(() => {
+      root.classList.remove("theme-switching");
+    });
 
     const themeMeta = document.querySelector('meta[name="theme-color"]');
     if (themeMeta) {
       themeMeta.setAttribute(
         "content",
-        effective === "dark" ? "#18151C" : "#6E4E83"
+        effective === "dark" ? "#17141b" : "#6E4E83"
       );
     }
   }

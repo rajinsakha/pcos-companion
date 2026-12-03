@@ -42,7 +42,7 @@ export function EmptyState({
  * Content-shaped skeleton loader (replaces centered spinner per Operate UX standards).
  */
 export function LoadingState({
-  label = "Loading your local records...",
+  label = "Loading your local records…",
 }: {
   label?: string;
 }) {
