@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Offline — PCOS Companion</title>
+    <style>
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        background: #faf8f5;
+        color: #302b35;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      }
+      .card {
+        max-width: 420px;
+        background: #ffffff;
+        border: 1px solid #eae4ec;
+        border-radius: 20px;
+        padding: 28px;
+        box-shadow: 0 8px 24px rgba(48, 43, 53, 0.06);
+      }
+      h1 {
+        margin: 0 0 10px;
+        font-size: 1.35rem;
+        color: #302b35;
+      }
+      p {
+        margin: 0 0 16px;
+        line-height: 1.55;
+        color: #5e5663;
+        font-size: 0.95rem;
+      }
+      a, button {
+        display: inline-block;
+        background: #6e4e83;
+        color: #ffffff;
+        border: 0;
+        border-radius: 12px;
+        padding: 12px 18px;
+        font-size: 0.95rem;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+      }
+      @media (prefers-color-scheme: dark) {
+        body { background: #18151c; color: #ede8f2; }
+        .card { background: #221e28; border-color: #363041; }
+        h1 { color: #ede8f2; }
+        p { color: #b6adbf; }
+        a, button { background: #c8b0dc; color: #1a1420; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <h1>You are currently offline</h1>
+      <p>
+        Your health records remain safely stored on this device. This page has not been
+        cached yet, but returning to the home screen will restore access to your saved logs.
+      </p>
+      <a href="/">Return to Home</a>
+    </main>
+  </body>
+</html>
