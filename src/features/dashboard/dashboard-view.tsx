@@ -287,7 +287,7 @@ export function DashboardView() {
       logged: completionByKey.symptoms,
       href: "/log/symptoms",
       icon: Stethoscope,
-      tint: "bg-rose-soft text-rose-strong",
+      tint: "text-rose-strong",
     },
     {
       key: "nutrition",
@@ -296,7 +296,7 @@ export function DashboardView() {
       logged: completionByKey.nutrition,
       href: "/log/nutrition",
       icon: Utensils,
-      tint: "bg-sage-soft text-sage-strong",
+      tint: "text-sage-strong",
     },
     {
       key: "activity",
@@ -305,7 +305,7 @@ export function DashboardView() {
       logged: completionByKey.activity,
       href: "/log/activity",
       icon: Activity,
-      tint: "bg-lavender-soft text-lavender-strong",
+      tint: "text-lavender-strong",
     },
     {
       key: "sleep",
@@ -314,7 +314,7 @@ export function DashboardView() {
       logged: completionByKey.sleep,
       href: "/log/sleep",
       icon: Moon,
-      tint: "bg-subtle text-ink",
+      tint: "text-muted",
     },
   ];
   const quickCards = allQuickCards.filter((c) => enabled[c.key]);
@@ -536,9 +536,7 @@ export function DashboardView() {
                 {enabled.nutrition ? (
                   <div className="flex items-center justify-between gap-3 pt-4 first:pt-0">
                     <div className="flex items-center gap-2.5">
-                      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-sage-soft text-sage-strong">
-                        <GlassWater className="h-4 w-4" />
-                      </span>
+                      <GlassWater className="h-4 w-4 shrink-0 text-sage-strong" />
                       <div>
                         <p className="text-xs font-semibold text-ink">Water today</p>
                         <p className="text-xs tabular-nums text-muted">
@@ -596,22 +594,18 @@ export function DashboardView() {
                     href={item.href}
                     className="group flex flex-col justify-between rounded-2xl border border-border-soft bg-surface p-4 transition-colors duration-150 hover:border-lavender/70 hover:bg-subtle/40"
                   >
-                    <div className="flex items-start justify-between">
-                      <span
-                        className={`flex h-10 w-10 items-center justify-center rounded-xl ${item.tint}`}
-                      >
-                        <Icon className="h-5 w-5" />
-                      </span>
+                    <div className="flex items-center justify-between">
+                      <Icon className={`h-5 w-5 ${item.tint}`} />
                       {item.logged ? (
                         <span
-                          className="mt-1 h-2.5 w-2.5 rounded-full bg-sage-strong"
+                          className="h-2 w-2 rounded-full bg-sage-strong"
                           title="Logged today"
                         />
                       ) : (
                         <ChevronRight className="h-4 w-4 text-muted transition-transform group-hover:translate-x-0.5" />
                       )}
                     </div>
-                    <div className="mt-3.5">
+                    <div className="mt-3">
                       <p className="text-sm font-semibold text-ink">{item.label}</p>
                       <p className="mt-0.5 text-xs text-muted">{item.subtitle}</p>
                     </div>
@@ -720,34 +714,38 @@ export function DashboardView() {
             )}
           </section>
 
-          {/* Compact Shortcuts: Doctor Visit PDF & PCOS Guides */}
-          <div className="space-y-2.5">
+          {/* Compact Unified Shortcuts: Meal & Workout Plan + Doctor Visit PDF */}
+          <div className="divide-y divide-border-soft rounded-2xl border border-border-soft bg-surface">
             <Link
-              href="/insights/report"
-              className="flex items-center justify-between gap-3 rounded-2xl border border-lavender/30 bg-lavender-soft/45 px-4 py-3.5 transition-colors hover:bg-lavender-soft/70"
+              href="/learn"
+              className="flex items-center justify-between gap-3 px-4 py-3.5 transition-colors first:rounded-t-2xl hover:bg-subtle/50"
             >
-              <div className="flex items-center gap-2.5">
-                <Sparkles className="h-4 w-4 shrink-0 text-lavender-strong" />
+              <div className="flex items-center gap-3">
+                <BookOpen className="h-4 w-4 shrink-0 text-sage-strong" />
                 <div>
-                  <p className="text-sm font-semibold text-ink">Doctor Visit PDF</p>
+                  <p className="text-sm font-semibold text-ink">
+                    Meal &amp; Workout Plan
+                  </p>
                   <p className="text-xs text-muted">
-                    Export a clean summary for your clinician
+                    7-day PCOS meals, home workouts &amp; guides
                   </p>
                 </div>
               </div>
-              <ChevronRight className="h-4 w-4 shrink-0 text-lavender-strong" />
+              <ChevronRight className="h-4 w-4 shrink-0 text-muted" />
             </Link>
 
             <Link
-              href="/learn"
-              className="flex items-center justify-between gap-3 rounded-2xl border border-border-soft bg-surface px-4 py-3.5 transition-colors hover:border-lavender/60 hover:bg-subtle/40"
+              href="/insights/report"
+              className="flex items-center justify-between gap-3 px-4 py-3.5 transition-colors last:rounded-b-2xl hover:bg-subtle/50"
             >
-              <div className="flex items-center gap-2.5">
-                <BookOpen className="h-4 w-4 shrink-0 text-sage-strong" />
+              <div className="flex items-center gap-3">
+                <Sparkles className="h-4 w-4 shrink-0 text-lavender-strong" />
                 <div>
-                  <p className="text-sm font-semibold text-ink">PCOS Guides &amp; Videos</p>
+                  <p className="text-sm font-semibold text-ink">
+                    Doctor Visit PDF
+                  </p>
                   <p className="text-xs text-muted">
-                    Trusted nutrition, lifestyle &amp; recovery library
+                    Export a clean summary for your clinician
                   </p>
                 </div>
               </div>

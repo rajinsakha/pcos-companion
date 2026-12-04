@@ -143,13 +143,11 @@ export function ProfileHubView() {
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:gap-4">
         <Link
           href="/profile/records"
-          className="flex flex-col justify-between gap-4 rounded-2xl border border-border-soft bg-surface p-5 transition-colors duration-150 hover:border-lavender/70 hover:bg-subtle/40"
+          className="flex flex-col justify-between gap-3 rounded-2xl border border-border-soft bg-surface p-5 transition-colors duration-150 hover:border-lavender/70 hover:bg-subtle/40"
         >
-          <div className="flex items-start justify-between">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-rose-soft text-rose-strong">
-              <FileHeart className="h-5 w-5" />
-            </span>
-            <ChevronRight className="h-5 w-5 text-muted shrink-0" />
+          <div className="flex items-center justify-between">
+            <FileHeart className="h-5 w-5 text-rose-strong" />
+            <ChevronRight className="h-4 w-4 text-muted shrink-0" />
           </div>
           <div>
             <p className="text-base font-semibold text-ink">Health records</p>
@@ -162,13 +160,11 @@ export function ProfileHubView() {
 
         <Link
           href="/insights/report"
-          className="flex flex-col justify-between gap-4 rounded-2xl border border-border-soft bg-surface p-5 transition-colors duration-150 hover:border-lavender/70 hover:bg-subtle/40"
+          className="flex flex-col justify-between gap-3 rounded-2xl border border-border-soft bg-surface p-5 transition-colors duration-150 hover:border-lavender/70 hover:bg-subtle/40"
         >
-          <div className="flex items-start justify-between">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-lavender-soft text-lavender-strong">
-              <FileText className="h-5 w-5" />
-            </span>
-            <ChevronRight className="h-5 w-5 text-muted shrink-0" />
+          <div className="flex items-center justify-between">
+            <FileText className="h-5 w-5 text-lavender-strong" />
+            <ChevronRight className="h-4 w-4 text-muted shrink-0" />
           </div>
           <div>
             <p className="text-base font-semibold text-ink">Doctor visit PDF report</p>
@@ -180,31 +176,27 @@ export function ProfileHubView() {
 
         <Link
           href="/learn"
-          className="flex flex-col justify-between gap-4 rounded-2xl border border-border-soft bg-surface p-5 transition-colors duration-150 hover:border-lavender/70 hover:bg-subtle/40"
+          className="flex flex-col justify-between gap-3 rounded-2xl border border-border-soft bg-surface p-5 transition-colors duration-150 hover:border-lavender/70 hover:bg-subtle/40"
         >
-          <div className="flex items-start justify-between">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-subtle text-ink">
-              <BookOpen className="h-5 w-5" />
-            </span>
-            <ChevronRight className="h-5 w-5 text-muted shrink-0" />
+          <div className="flex items-center justify-between">
+            <BookOpen className="h-5 w-5 text-sage-strong" />
+            <ChevronRight className="h-4 w-4 text-muted shrink-0" />
           </div>
           <div>
-            <p className="text-base font-semibold text-ink">Learn &amp; PCOS guides</p>
+            <p className="text-base font-semibold text-ink">PCOS Meal &amp; Workout Plan</p>
             <p className="mt-1 text-xs text-muted">
-              Trusted diet guides, lifestyle articles, videos &amp; saved bookmarks
+              7-day meals, gentle home workouts, guides &amp; saved bookmarks
             </p>
           </div>
         </Link>
 
         <Link
           href="/profile/settings"
-          className="flex flex-col justify-between gap-4 rounded-2xl border border-border-soft bg-surface p-5 transition-colors duration-150 hover:border-lavender/70 hover:bg-subtle/40"
+          className="flex flex-col justify-between gap-3 rounded-2xl border border-border-soft bg-surface p-5 transition-colors duration-150 hover:border-lavender/70 hover:bg-subtle/40"
         >
-          <div className="flex items-start justify-between">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-sage-soft text-sage-strong">
-              <SettingsIcon className="h-5 w-5" />
-            </span>
-            <ChevronRight className="h-5 w-5 text-muted shrink-0" />
+          <div className="flex items-center justify-between">
+            <SettingsIcon className="h-5 w-5 text-muted" />
+            <ChevronRight className="h-4 w-4 text-muted shrink-0" />
           </div>
           <div>
             <p className="text-base font-semibold text-ink">

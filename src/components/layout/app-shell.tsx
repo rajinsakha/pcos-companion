@@ -62,14 +62,17 @@ const PRIMARY_TABS: NavItem[] = [
   },
 ];
 
-const DESKTOP_SUB_LINKS: NavItem[] = [
+const DESKTOP_TRACK_LINKS: NavItem[] = [
   { label: "Symptoms", href: "/log/symptoms", icon: Stethoscope },
   { label: "Nutrition & Water", href: "/log/nutrition", icon: Utensils },
   { label: "Movement", href: "/log/activity", icon: Activity },
   { label: "Sleep", href: "/log/sleep", icon: Moon },
+];
+
+const DESKTOP_CARE_LINKS: NavItem[] = [
+  { label: "Meal & Workout Plan", href: "/learn", icon: BookOpen },
   { label: "Health Records", href: "/profile/records", icon: FileHeart },
   { label: "Doctor Report", href: "/insights/report", icon: FileText },
-  { label: "Learn & Guides", href: "/learn", icon: BookOpen },
   { label: "Settings & Backup", href: "/profile/settings", icon: SettingsIcon },
 ];
 
@@ -190,32 +193,62 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             })}
           </nav>
 
-          <div className="mt-5 border-t border-border-soft pt-4">
-            <p className="mb-1.5 px-3 text-xs font-semibold text-muted">
-              Trackers &amp; tools
-            </p>
-            <nav aria-label="Trackers and tools" className="space-y-0.5">
-              {DESKTOP_SUB_LINKS.map((item) => {
-                const Icon = item.icon;
-                const active = pathname === item.href;
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    aria-current={active ? "page" : undefined}
-                    className={cn(
-                      "flex min-h-9 items-center gap-2.5 rounded-lg px-3 py-1.5 text-[13.5px] transition-colors duration-150",
-                      active
-                        ? "bg-surface text-lavender-strong font-semibold border border-border-soft"
-                        : "text-muted hover:bg-surface/65 hover:text-ink border border-transparent"
-                    )}
-                  >
-                    <Icon className="h-4 w-4 shrink-0" />
-                    <span>{item.label}</span>
-                  </Link>
-                );
-              })}
-            </nav>
+          <div className="mt-5 space-y-4 border-t border-border-soft pt-4">
+            <div>
+              <p className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
+                Track
+              </p>
+              <nav aria-label="Trackers" className="space-y-0.5">
+                {DESKTOP_TRACK_LINKS.map((item) => {
+                  const Icon = item.icon;
+                  const active = pathname === item.href;
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      aria-current={active ? "page" : undefined}
+                      className={cn(
+                        "flex min-h-9 items-center gap-2.5 rounded-lg px-3 py-1.5 text-[13.5px] transition-colors duration-150",
+                        active
+                          ? "bg-surface text-lavender-strong font-semibold border border-border-soft"
+                          : "text-muted hover:bg-surface/65 hover:text-ink border border-transparent"
+                      )}
+                    >
+                      <Icon className="h-4 w-4 shrink-0" />
+                      <span>{item.label}</span>
+                    </Link>
+                  );
+                })}
+              </nav>
+            </div>
+
+            <div>
+              <p className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
+                Plan &amp; Care
+              </p>
+              <nav aria-label="Plan and care tools" className="space-y-0.5">
+                {DESKTOP_CARE_LINKS.map((item) => {
+                  const Icon = item.icon;
+                  const active = pathname === item.href;
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      aria-current={active ? "page" : undefined}
+                      className={cn(
+                        "flex min-h-9 items-center gap-2.5 rounded-lg px-3 py-1.5 text-[13.5px] transition-colors duration-150",
+                        active
+                          ? "bg-surface text-lavender-strong font-semibold border border-border-soft"
+                          : "text-muted hover:bg-surface/65 hover:text-ink border border-transparent"
+                      )}
+                    >
+                      <Icon className="h-4 w-4 shrink-0" />
+                      <span>{item.label}</span>
+                    </Link>
+                  );
+                })}
+              </nav>
+            </div>
           </div>
 
           <div className="mt-auto space-y-2 pt-6">
