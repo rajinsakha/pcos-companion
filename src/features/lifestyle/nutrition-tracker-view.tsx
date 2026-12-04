@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { useLiveQuery } from "dexie-react-hooks";
 import {
@@ -67,12 +67,13 @@ export function NutritionTrackerView() {
     return { settings, dayMeals, hydration, recentMeals };
   }, [date]);
 
-  useEffect(() => {
-    if (!data) return;
+  const [syncedData, setSyncedData] = useState<typeof data>(undefined);
+  if (data && data !== syncedData) {
+    setSyncedData(data);
     setWaterCount(data.hydration?.waterCount ?? 0);
     setSugaryDrinks(data.hydration?.sugaryDrinks ?? 0);
     setHydrationNotes(data.hydration?.notes ?? "");
-  }, [data]);
+  }
 
   if (!data) {
     return <LoadingState label="Loading nutrition & hydration logs..." />;

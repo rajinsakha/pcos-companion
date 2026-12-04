@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { useLiveQuery } from "dexie-react-hooks";
 import {
@@ -59,8 +59,9 @@ export function DailyCheckInView() {
     return { settings, checkIn, daySymptoms, periods, bleedingLogs, symptomEntries, clinicalConcerns };
   }, [date]);
 
-  useEffect(() => {
-    if (!data) return;
+  const [syncedData, setSyncedData] = useState<typeof data>(undefined);
+  if (data && data !== syncedData) {
+    setSyncedData(data);
     setMood(data.checkIn?.mood);
     setStressLevel(data.checkIn?.stressLevel);
     setPainScore(data.checkIn?.painScore ?? 0);
@@ -69,7 +70,7 @@ export function DailyCheckInView() {
     setSelectedQuickSymptoms(
       QUICK_SYMPTOMS.filter((s) => existingKeys.has(s.key)).map((s) => s.key)
     );
-  }, [data]);
+  }
 
   if (!data) {
     return <LoadingState label="Loading daily check-in..." />;

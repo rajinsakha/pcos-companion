@@ -116,21 +116,22 @@ export function SuccessBanner({
   message: string;
   onDismiss?: () => void;
 }) {
-  const [hidden, setHidden] = React.useState(false);
+  const [dismissedMessage, setDismissedMessage] = React.useState<string | null>(
+    null
+  );
 
   React.useEffect(() => {
-    setHidden(false);
     const timer = window.setTimeout(() => {
       if (onDismiss) {
         onDismiss();
       } else {
-        setHidden(true);
+        setDismissedMessage(message);
       }
     }, 5000);
     return () => window.clearTimeout(timer);
   }, [message, onDismiss]);
 
-  if (hidden) return null;
+  if (dismissedMessage === message) return null;
 
   return (
     <div
@@ -147,7 +148,7 @@ export function SuccessBanner({
         aria-label="Dismiss notification"
         onClick={() => {
           if (onDismiss) onDismiss();
-          else setHidden(true);
+          else setDismissedMessage(message);
         }}
         className="inline-flex h-11 w-11 -mr-1.5 shrink-0 items-center justify-center rounded-xl hover:bg-sage-strong/10 cursor-pointer"
       >

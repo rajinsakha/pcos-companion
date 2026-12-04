@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { useLiveQuery } from "dexie-react-hooks";
 import { ArrowLeft, Moon, Pencil, Trash2 } from "lucide-react";
@@ -60,8 +60,9 @@ export function SleepTrackerView() {
     return { dayEntry, history };
   }, [date]);
 
-  useEffect(() => {
-    if (!data) return;
+  const [syncedData, setSyncedData] = useState<typeof data>(undefined);
+  if (data && data !== syncedData) {
+    setSyncedData(data);
     if (data.dayEntry) {
       setBedtime(data.dayEntry.bedtime ?? "");
       setWakeTime(data.dayEntry.wakeTime ?? "");
@@ -74,7 +75,7 @@ export function SleepTrackerView() {
       setInterruptions(String(data.dayEntry.interruptions ?? 0));
       setNotes(data.dayEntry.notes ?? "");
     }
-  }, [data]);
+  }
 
   if (!data) {
     return <LoadingState label="Loading sleep history..." />;

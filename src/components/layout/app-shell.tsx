@@ -80,24 +80,30 @@ function isRouteActive(pathname: string, item: NavItem): boolean {
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { profile, settings, isLoading, error } = useAppBootstrap();
-  const [effectiveTheme, setEffectiveTheme] = React.useState<"light" | "dark">("light");
+  const [systemDark, setSystemDark] = React.useState(false);
 
   const themePref = settings?.theme ?? "system";
+  const effectiveTheme: "light" | "dark" =
+    themePref === "system" ? (systemDark ? "dark" : "light") : themePref;
 
   React.useEffect(() => {
-    setEffectiveTheme(applyThemeToDocument(themePref));
-    if (themePref !== "system") return;
-
+    applyThemeToDocument(themePref);
     const mq = window.matchMedia("(prefers-color-scheme: dark)");
-    const handleChange = () => setEffectiveTheme(applyThemeToDocument("system"));
-    mq.addEventListener("change", handleChange);
-    return () => mq.removeEventListener("change", handleChange);
+    const syncSystem = () => {
+      setSystemDark(mq.matches);
+      if (themePref === "system") applyThemeToDocument("system");
+    };
+    const frame = window.requestAnimationFrame(syncSystem);
+    mq.addEventListener("change", syncSystem);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      mq.removeEventListener("change", syncSystem);
+    };
   }, [themePref]);
 
   async function toggleQuickTheme() {
     const next = effectiveTheme === "dark" ? "light" : "dark";
     applyThemeToDocument(next);
-    setEffectiveTheme(next);
     await saveSettings({ theme: next });
   }
 

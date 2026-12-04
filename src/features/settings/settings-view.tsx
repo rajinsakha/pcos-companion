@@ -112,8 +112,10 @@ export function SettingsView() {
   }, []);
 
   useEffect(() => {
-    setStandalone(isStandaloneMode());
-    setIos(isIOSDevice());
+    const frame = window.requestAnimationFrame(() => {
+      setStandalone(isStandaloneMode());
+      setIos(isIOSDevice());
+    });
     getStorageStatus().then(setStorage);
 
     const handleInstallPrompt = (e: Event) => {
@@ -121,8 +123,10 @@ export function SettingsView() {
       setInstallEvent(e as BeforeInstallPromptEvent);
     };
     window.addEventListener("beforeinstallprompt", handleInstallPrompt);
-    return () =>
+    return () => {
+      window.cancelAnimationFrame(frame);
       window.removeEventListener("beforeinstallprompt", handleInstallPrompt);
+    };
   }, []);
 
   if (!data || !data.settings) {
