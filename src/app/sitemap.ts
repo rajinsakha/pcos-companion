@@ -11,6 +11,7 @@ const ROUTES = [
   "/log/sleep",
   "/insights",
   "/insights/report",
+  "/learn",
   "/profile",
   "/profile/records",
   "/profile/settings",

@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useLiveQuery } from "dexie-react-hooks";
 import {
+  BookOpen,
   ChevronRight,
   FileHeart,
   FileText,
@@ -139,7 +140,7 @@ export function ProfileHubView() {
       </Card>
 
       {/* Primary Destinations */}
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-3 lg:gap-4">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:gap-4">
         <Link
           href="/profile/records"
           className="flex flex-col justify-between gap-4 rounded-2xl border border-border-soft bg-surface p-5 transition-colors duration-150 hover:border-lavender/70 hover:bg-subtle/40"
@@ -173,6 +174,24 @@ export function ProfileHubView() {
             <p className="text-base font-semibold text-ink">Doctor visit PDF report</p>
             <p className="mt-1 text-xs text-muted">
               Preview and export a date-range clinical summary offline
+            </p>
+          </div>
+        </Link>
+
+        <Link
+          href="/learn"
+          className="flex flex-col justify-between gap-4 rounded-2xl border border-border-soft bg-surface p-5 transition-colors duration-150 hover:border-lavender/70 hover:bg-subtle/40"
+        >
+          <div className="flex items-start justify-between">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-subtle text-ink">
+              <BookOpen className="h-5 w-5" />
+            </span>
+            <ChevronRight className="h-5 w-5 text-muted shrink-0" />
+          </div>
+          <div>
+            <p className="text-base font-semibold text-ink">Learn &amp; PCOS guides</p>
+            <p className="mt-1 text-xs text-muted">
+              Trusted diet guides, lifestyle articles, videos &amp; saved bookmarks
             </p>
           </div>
         </Link>

@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import {
   Activity,
   BarChart3,
+  BookOpen,
   CalendarDays,
   FileHeart,
   FileText,
@@ -68,6 +69,7 @@ const DESKTOP_SUB_LINKS: NavItem[] = [
   { label: "Sleep", href: "/log/sleep", icon: Moon },
   { label: "Health Records", href: "/profile/records", icon: FileHeart },
   { label: "Doctor Report", href: "/insights/report", icon: FileText },
+  { label: "Learn & Guides", href: "/learn", icon: BookOpen },
   { label: "Settings & Backup", href: "/profile/settings", icon: SettingsIcon },
 ];
 

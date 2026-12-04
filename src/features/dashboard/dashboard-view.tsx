@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useLiveQuery } from "dexie-react-hooks";
 import {
   Activity,
+  BookOpen,
   CalendarDays,
   ChevronRight,
   Clock,
@@ -719,22 +720,40 @@ export function DashboardView() {
             )}
           </section>
 
-          {/* Compact Doctor Visit Shortcut */}
-          <Link
-            href="/insights/report"
-            className="flex items-center justify-between gap-3 rounded-2xl border border-lavender/30 bg-lavender-soft/45 px-4 py-3.5 transition-colors hover:bg-lavender-soft/70"
-          >
-            <div className="flex items-center gap-2.5">
-              <Sparkles className="h-4 w-4 shrink-0 text-lavender-strong" />
-              <div>
-                <p className="text-sm font-semibold text-ink">Doctor Visit PDF</p>
-                <p className="text-xs text-muted">
-                  Export a clean summary for your clinician
-                </p>
+          {/* Compact Shortcuts: Doctor Visit PDF & PCOS Guides */}
+          <div className="space-y-2.5">
+            <Link
+              href="/insights/report"
+              className="flex items-center justify-between gap-3 rounded-2xl border border-lavender/30 bg-lavender-soft/45 px-4 py-3.5 transition-colors hover:bg-lavender-soft/70"
+            >
+              <div className="flex items-center gap-2.5">
+                <Sparkles className="h-4 w-4 shrink-0 text-lavender-strong" />
+                <div>
+                  <p className="text-sm font-semibold text-ink">Doctor Visit PDF</p>
+                  <p className="text-xs text-muted">
+                    Export a clean summary for your clinician
+                  </p>
+                </div>
               </div>
-            </div>
-            <ChevronRight className="h-4 w-4 shrink-0 text-lavender-strong" />
-          </Link>
+              <ChevronRight className="h-4 w-4 shrink-0 text-lavender-strong" />
+            </Link>
+
+            <Link
+              href="/learn"
+              className="flex items-center justify-between gap-3 rounded-2xl border border-border-soft bg-surface px-4 py-3.5 transition-colors hover:border-lavender/60 hover:bg-subtle/40"
+            >
+              <div className="flex items-center gap-2.5">
+                <BookOpen className="h-4 w-4 shrink-0 text-sage-strong" />
+                <div>
+                  <p className="text-sm font-semibold text-ink">PCOS Guides &amp; Videos</p>
+                  <p className="text-xs text-muted">
+                    Trusted nutrition, lifestyle &amp; recovery library
+                  </p>
+                </div>
+              </div>
+              <ChevronRight className="h-4 w-4 shrink-0 text-muted" />
+            </Link>
+          </div>
         </div>
       </div>
     </div>
