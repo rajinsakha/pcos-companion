@@ -3,6 +3,14 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  transpilePackages: [
+    "@radix-ui/react-collection",
+    "@radix-ui/react-dialog",
+    "@radix-ui/react-alert-dialog",
+    "@radix-ui/react-slider",
+    "@radix-ui/react-switch",
+    "@radix-ui/react-tabs",
+  ],
   experimental: {
     optimizePackageImports: ["lucide-react", "recharts"],
   },

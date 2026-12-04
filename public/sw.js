@@ -2,7 +2,7 @@
 // Privacy rule: NEVER cache private user health data or API responses in Cache API.
 // User records live exclusively in IndexedDB via Dexie.js.
 
-const CACHE_VERSION = "pcos-companion-shell-v2";
+const CACHE_VERSION = "pcos-companion-shell-v3";
 // Keep initial install lightweight for low-end phones on slow networks;
 // other routes are cached automatically on first visit by the fetch handler.
 const APP_SHELL_URLS = [

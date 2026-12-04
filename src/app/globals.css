@@ -198,6 +198,41 @@ a {
   padding-top: env(safe-area-inset-top);
 }
 
+/* Safari 15 (iPhone 7) fallback where color-mix() is unsupported */
+@supports not (color: color-mix(in srgb, red, blue)) {
+  ::selection {
+    background-color: var(--brand-lavender-soft);
+    color: var(--text-primary);
+  }
+  .bg-subtle\/50,
+  .bg-subtle\/55,
+  .bg-subtle\/60,
+  .bg-subtle\/70,
+  .bg-subtle\/80 {
+    background-color: var(--bg-subtle);
+  }
+  .bg-lavender-soft\/45,
+  .bg-lavender-soft\/70,
+  .bg-lavender-soft\/75 {
+    background-color: var(--brand-lavender-soft);
+  }
+  .bg-surface\/60,
+  .bg-surface\/90 {
+    background-color: var(--bg-surface);
+  }
+  .bg-ink\/45 {
+    background-color: rgba(48, 43, 53, 0.45);
+  }
+  .border-lavender\/30,
+  .border-lavender\/35,
+  .border-lavender\/40,
+  .border-lavender\/50,
+  .border-border-soft\/70,
+  .border-border-soft\/80 {
+    border-color: var(--border-soft);
+  }
+}
+
 @media print {
   body {
     background: #ffffff !important;
