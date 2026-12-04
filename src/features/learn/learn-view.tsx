@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState, type FormEvent } from "react";
+import { useLiveQuery } from "dexie-react-hooks";
 import {
   Bookmark,
   BookOpen,
@@ -29,7 +30,13 @@ import {
   type PlannedMeal,
 } from "@/constants/pcos-plans";
 import { getTodayIsoDate } from "@/lib/calculations/dates";
-import { saveActivityEntry, saveMealEntry } from "@/lib/db/repositories";
+import {
+  deleteActivityEntry,
+  deleteMealEntry,
+  saveActivityEntry,
+  saveMealEntry,
+} from "@/lib/db/repositories";
+import { db } from "@/lib/db/schema";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
@@ -82,8 +89,14 @@ export function LearnView() {
     readLocalJson<MealStyle>(MEAL_STYLE_KEY, "nepali")
   );
   const [gentleMode, setGentleMode] = useState(false);
-  const [loggedMealKeys, setLoggedMealKeys] = useState<string[]>([]);
-  const [loggedWorkoutDays, setLoggedWorkoutDays] = useState<number[]>([]);
+
+  const todayLogs = useLiveQuery(async () => {
+    const [meals, activities] = await Promise.all([
+      db.mealEntries.where("date").equals(todayIso).toArray(),
+      db.activityEntries.where("date").equals(todayIso).toArray(),
+    ]);
+    return { meals, activities };
+  }, [todayIso]);
 
   // Guides & bookmarks state
   const [filter, setFilter] = useState<FilterKey>("all");
@@ -144,20 +157,34 @@ export function LearnView() {
     writeLocalJson(MEAL_STYLE_KEY, next);
   }
 
-  async function handleLogPlannedMeal(meal: PlannedMeal) {
-    const key = `${selectedDay}-${mealStyle}-${meal.mealType}`;
+  async function handleTogglePlannedMeal(meal: PlannedMeal) {
+    const existing = todayLogs?.meals.find(
+      (m) => m.mealType === meal.mealType && m.foodNotes === meal.dish
+    );
+    if (existing) {
+      await deleteMealEntry(existing.id);
+      setFeedback(`Removed ${meal.label.toLowerCase()} from today's meals.`);
+      return;
+    }
     await saveMealEntry({
       date: todayIso,
       mealType: meal.mealType,
       foodNotes: meal.dish,
       tags: meal.tags,
     });
-    setLoggedMealKeys((prev) => (prev.includes(key) ? prev : [...prev, key]));
     setFeedback(`Logged ${meal.label.toLowerCase()} to today's meals.`);
   }
 
-  async function handleLogPlannedWorkout() {
+  async function handleTogglePlannedWorkout() {
     const chosen = gentleMode ? activeWorkoutDay.gentleSwap : activeWorkoutDay;
+    const existing = todayLogs?.activities.find(
+      (a) => a.customLabel === chosen.title
+    );
+    if (existing) {
+      await deleteActivityEntry(existing.id);
+      setFeedback(`Removed "${chosen.title}" from today's movement.`);
+      return;
+    }
     await saveActivityEntry({
       date: todayIso,
       activityType: chosen.activityType,
@@ -168,9 +195,6 @@ export function LearnView() {
         ? "Completed gentle low-energy swap from Niko plan."
         : `Completed ${activeWorkoutDay.dayName} plan: ${activeWorkoutDay.title}.`,
     });
-    setLoggedWorkoutDays((prev) =>
-      prev.includes(selectedDay) ? prev : [...prev, selectedDay]
-    );
     setFeedback(`Logged "${chosen.title}" (${chosen.durationMinutes} min) to Movement.`);
   }
 
@@ -256,7 +280,9 @@ export function LearnView() {
   const displayedWorkout = gentleMode
     ? activeWorkoutDay.gentleSwap
     : activeWorkoutDay;
-  const workoutDone = loggedWorkoutDays.includes(selectedDay);
+  const workoutDone = Boolean(
+    todayLogs?.activities.some((a) => a.customLabel === displayedWorkout.title)
+  );
 
   return (
     <div className="space-y-6">
@@ -389,8 +415,12 @@ export function LearnView() {
           <Card>
             <CardContent className="divide-y divide-border-soft p-0">
               {activeMealDay.meals[mealStyle].map((meal) => {
-                const key = `${selectedDay}-${mealStyle}-${meal.mealType}`;
-                const isLogged = loggedMealKeys.includes(key);
+                const isLogged = Boolean(
+                  todayLogs?.meals.some(
+                    (m) =>
+                      m.mealType === meal.mealType && m.foodNotes === meal.dish
+                  )
+                );
                 return (
                   <div
                     key={meal.mealType}
@@ -408,13 +438,14 @@ export function LearnView() {
                     <Button
                       size="sm"
                       variant={isLogged ? "sage" : "outline"}
-                      onClick={() => handleLogPlannedMeal(meal)}
+                      onClick={() => handleTogglePlannedMeal(meal)}
+                      aria-pressed={isLogged}
                       className="shrink-0 self-start sm:self-center"
                     >
                       {isLogged ? (
                         <>
                           <Check className="h-3.5 w-3.5" />
-                          Logged
+                          Logged · Undo
                         </>
                       ) : (
                         "Log meal"
@@ -504,12 +535,13 @@ export function LearnView() {
                 <Button
                   size="sm"
                   variant={workoutDone ? "sage" : "primary"}
-                  onClick={handleLogPlannedWorkout}
+                  aria-pressed={workoutDone}
+                  onClick={handleTogglePlannedWorkout}
                 >
                   {workoutDone ? (
                     <>
                       <Check className="h-4 w-4" />
-                      Logged today
+                      Logged · Undo
                     </>
                   ) : (
                     "Mark done & log"

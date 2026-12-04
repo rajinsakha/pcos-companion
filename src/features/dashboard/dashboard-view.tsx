@@ -251,9 +251,10 @@ export function DashboardView() {
   const currentWater = data.todayHydration?.waterCount ?? 0;
 
   async function handleQuickMood(mood: MoodOption) {
+    const nextMood = data?.todayCheckIn?.mood === mood ? undefined : mood;
     await upsertDailyCheckIn({
       date: today,
-      mood,
+      mood: nextMood,
       stressLevel: data?.todayCheckIn?.stressLevel,
       painScore: data?.todayCheckIn?.painScore,
       notes: data?.todayCheckIn?.notes,
