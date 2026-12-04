@@ -15,34 +15,45 @@ const plusJakarta = Plus_Jakarta_Sans({
 export const metadata: Metadata = {
   metadataBase: new URL(BRAND.url),
   title: {
-    default: BRAND.name,
+    default: `${BRAND.name} — Private PCOS Cycle & Symptom Companion`,
     template: `%s | ${BRAND.name}`,
   },
   description: BRAND.description,
   applicationName: BRAND.name,
-  alternates: {
-    canonical: "/",
+  category: "Health & Fitness",
+  keywords: [
+    "PCOS tracker",
+    "PCOS companion",
+    "irregular cycle tracker",
+    "private period tracker",
+    "offline health journal",
+    "PCOS symptom tracker",
+    "doctor visit summary PDF",
+    "Niko PCOS",
+  ],
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
   },
   openGraph: {
     type: "website",
+    locale: "en_US",
     url: BRAND.url,
     siteName: BRAND.name,
-    title: `${BRAND.name} — ${BRAND.subtitle}`,
+    title: `${BRAND.name} — Private PCOS Cycle & Symptom Companion`,
     description: BRAND.description,
-    images: [
-      {
-        url: "/icons/icon-512.png",
-        width: 512,
-        height: 512,
-        alt: `${BRAND.name} app icon`,
-      },
-    ],
   },
   twitter: {
-    card: "summary",
-    title: `${BRAND.name} — ${BRAND.subtitle}`,
+    card: "summary_large_image",
+    title: `${BRAND.name} — Private PCOS Cycle & Symptom Companion`,
     description: BRAND.description,
-    images: ["/icons/icon-512.png"],
   },
   manifest: "/manifest.webmanifest",
   appleWebApp: {
@@ -83,6 +94,31 @@ const themeInitScript = `
 })();
 `;
 
+const structuredData = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name: BRAND.name,
+  alternateName: "Niko PCOS Companion",
+  url: BRAND.url,
+  description: BRAND.description,
+  applicationCategory: "HealthApplication",
+  operatingSystem: "Any",
+  browserRequirements: "Requires JavaScript and IndexedDB",
+  isAccessibleForFree: true,
+  offers: {
+    "@type": "Offer",
+    price: "0",
+    priceCurrency: "USD",
+  },
+  featureList: [
+    "Irregular menstrual cycle tracking",
+    "PCOS symptom and daily habit logging",
+    "100% local-first IndexedDB privacy with zero accounts",
+    "Offline-capable Progressive Web App",
+    "Client-side Doctor Visit Summary PDF export",
+  ],
+};
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
@@ -92,6 +128,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+        />
       </head>
       <body>
         <AppShell>{children}</AppShell>

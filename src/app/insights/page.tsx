@@ -5,6 +5,7 @@ import { LoadingState } from "@/components/ui/states";
 export const metadata: Metadata = {
   title: "Insights",
   description: "Explore personal patterns across cycles, pain, symptoms, and sleep.",
+  alternates: { canonical: "/insights" },
 };
 
 const InsightsView = dynamic(
