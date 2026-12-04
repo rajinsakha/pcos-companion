@@ -1,12 +1,13 @@
 export const BRAND = {
-  name: "PCOS Companion",
-  shortName: "PCOS Comp",
-  subtitle: "Private hormonal health companion",
+  name: "Niko",
+  shortName: "Niko",
+  subtitle: "Private PCOS companion",
   tagline: "Track what matters. Understand personal patterns. Prepare for care.",
   description:
-    "PCOS Companion is a private, mobile-first wellness and health-records companion for people with PCOS. Local-first by default.",
-  reportAttribution: "Prepared by PCOS Companion",
-  filePrefix: "pcos-companion",
+    "Niko is a private, mobile-first PCOS companion for tracking cycles, symptoms, and health records. Local-first by default.",
+  reportAttribution: "Prepared by Niko",
+  filePrefix: "niko",
+  url: "https://niko.rajinsakha.com.np",
   version: "1.0.0",
   colors: {
     canvas: "#F8F5F0",

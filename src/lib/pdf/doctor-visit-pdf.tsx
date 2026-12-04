@@ -1,6 +1,7 @@
 "use client";
 
 import { Document, Page, StyleSheet, Text, View, pdf } from "@react-pdf/renderer";
+import { BRAND } from "@/config/brand";
 import type { DoctorReportModel } from "@/lib/pdf/report-data";
 
 const styles = StyleSheet.create({
@@ -122,7 +123,7 @@ export function DoctorVisitPdfDocument({ model }: { model: DoctorReportModel }) 
   const generatedDate = model.generatedAtIso.slice(0, 10);
 
   return (
-    <Document title={`PCOS Companion Doctor Visit Summary (${model.startDate} to ${model.endDate})`}>
+    <Document title={`${BRAND.name} Doctor Visit Summary (${model.startDate} to ${model.endDate})`}>
       <Page size="A4" style={styles.page}>
         {/* Header */}
         <View style={styles.header}>

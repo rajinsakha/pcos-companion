@@ -10,6 +10,7 @@ import {
   Share2,
   ShieldCheck,
 } from "lucide-react";
+import { BRAND } from "@/config/brand";
 import { addDays, formatDisplayDate, getTodayIsoDate } from "@/lib/calculations/dates";
 import { DEFAULT_PROFILE_ID, db } from "@/lib/db/schema";
 import {
@@ -120,13 +121,13 @@ export function ReportBuilderView() {
         "@/lib/pdf/doctor-visit-pdf"
       );
       const blob = await generateDoctorReportPdfBlob(model);
-      const filename = `pcos-companion-report-${model.startDate}-to-${model.endDate}.pdf`;
+      const filename = `${BRAND.filePrefix}-report-${model.startDate}-to-${model.endDate}.pdf`;
 
       if (mode === "share" && typeof navigator !== "undefined" && navigator.share) {
         const file = new File([blob], filename, { type: "application/pdf" });
         if (!navigator.canShare || navigator.canShare({ files: [file] })) {
           await navigator.share({
-            title: "PCOS Companion Clinician Summary",
+            title: `${BRAND.name} Clinician Summary`,
             files: [file],
           });
           setFeedback("Report shared via device share sheet.");

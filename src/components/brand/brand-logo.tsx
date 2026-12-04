@@ -1,9 +1,9 @@
 import { cn } from "@/lib/utils";
 
 /**
- * Polykin geometric emblem:
- * Two interlocking crescent arcs (symbolizing companionship "kin" and personal cycle rhythm)
- * gently cradling a warm dusty-rose pearl center (a quiet nod to PCOS).
+ * Niko geometric emblem:
+ * Two interlocking crescent arcs (symbolizing gentle rhythm and healing)
+ * cradling a warm dusty-rose pearl center.
  */
 export function BrandLogo({
   className,

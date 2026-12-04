@@ -1,7 +1,7 @@
 {
-  "name": "PCOS Companion",
-  "short_name": "PCOS Comp",
-  "description": "A private, mobile-first companion for PCOS tracking, personal insights, and appointment preparation.",
+  "name": "Niko",
+  "short_name": "Niko",
+  "description": "Niko is a private, mobile-first PCOS companion for cycle tracking, personal insights, and appointment preparation.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

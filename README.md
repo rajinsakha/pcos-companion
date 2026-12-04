@@ -1,8 +1,8 @@
-# PCOS Companion
+# Niko
 
-A private, mobile-first Progressive Web App (PWA) for tracking menstrual cycles, PCOS symptoms, supportive lifestyle habits, and clinical records—and generating concise, factual PDF reports for healthcare appointments.
+A private, mobile-first Progressive Web App (PWA) PCOS companion for tracking menstrual cycles, symptoms, supportive lifestyle habits, and clinical records—and generating concise, factual PDF reports for healthcare appointments.
 
-> **Positioning:** PCOS Companion is a personal management and tracking companion. It is **not** a cure, diagnostic device, treatment plan, or replacement for a qualified clinician.
+> **Positioning:** Niko is a personal PCOS management and tracking companion. It is **not** a cure, diagnostic device, treatment plan, or replacement for a qualified clinician.
 
 ## Tech Stack
 

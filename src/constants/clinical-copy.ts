@@ -63,7 +63,7 @@ export const CLINICAL_REFERENCES: ClinicalReference[] = [
 
 export const CLINICAL_COPY = {
   positioning:
-    "PCOS Companion is a personal tracking and health-records companion. It is not a medical device, cure, diagnostic tool, treatment plan, or replacement for a qualified clinician.",
+    "Niko is a personal PCOS tracking and health-records companion. It is not a medical device, cure, diagnostic tool, treatment plan, or replacement for a qualified clinician.",
   cycleEstimateRule:
     "A cycle estimate is based solely on your recorded dates. It is not confirmation of ovulation, fertility, pregnancy status, or a clinical diagnosis.",
   labIntegrityNotice:
