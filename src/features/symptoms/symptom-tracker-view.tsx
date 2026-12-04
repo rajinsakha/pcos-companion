@@ -278,7 +278,7 @@ export function SymptomTrackerView() {
             <ArrowLeft className="h-3.5 w-3.5" />
             Back to Daily Check-In
           </Link>
-          <h1 className="text-2xl font-bold tracking-tight text-ink">Symptom tracker</h1>
+          <h1 className="font-serif text-[28px] font-medium leading-tight tracking-[-0.02em] text-ink sm:text-[32px]">Symptom tracker</h1>
           <p className="mt-1 text-sm text-muted">
             Tap any symptom to record severity, duration, cycle context, and notes.
           </p>

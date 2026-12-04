@@ -8,10 +8,12 @@ import {
   CalendarDays,
   ChevronRight,
   Clock,
-  Droplets,
+  GlassWater,
   HeartPulse,
   Info,
+  Minus,
   Moon,
+  Plus,
   PlusCircle,
   Sparkles,
   Stethoscope,
@@ -20,15 +22,28 @@ import {
 import { CLINICAL_COPY } from "@/constants/clinical-copy";
 import { computeCycleSnapshot } from "@/lib/calculations/cycle";
 import { addDays, formatDisplayDate, getTodayIsoDate } from "@/lib/calculations/dates";
-import { upsertPeriod } from "@/lib/db/repositories";
+import {
+  upsertDailyCheckIn,
+  upsertHydrationLog,
+  upsertPeriod,
+} from "@/lib/db/repositories";
 import { DEFAULT_PROFILE_ID, DEFAULT_SETTINGS_ID, db } from "@/lib/db/schema";
 import { evaluateSafetyAlerts } from "@/lib/safety/rules";
+import { CycleArcDial } from "@/components/cycle/cycle-arc-dial";
 import { SafetyAlertsList } from "@/components/safety/safety-alerts";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { EmptyState, LoadingState, SuccessBanner } from "@/components/ui/states";
-import type { TrackerModuleKey } from "@/types/domain";
+import type { MoodOption, TrackerModuleKey } from "@/types/domain";
+
+const QUICK_MOODS: { value: MoodOption; label: string }[] = [
+  { value: "calm", label: "Calm" },
+  { value: "great", label: "Good" },
+  { value: "neutral", label: "Steady" },
+  { value: "anxious", label: "Anxious" },
+  { value: "sad", label: "Low" },
+];
 
 function getGreeting(): string {
   const hour = new Date().getHours();
@@ -154,12 +169,12 @@ export function DashboardView() {
         href: "/cycle",
       })),
       ...data.recentSymptoms.map((s) => ({
-          id: `s-${s.id}`,
-          date: s.date,
-          label: `${s.symptomLabel} (severity ${s.severity}/5)`,
-          category: "Symptom",
-          href: "/log/symptoms",
-        })),
+        id: `s-${s.id}`,
+        date: s.date,
+        label: `${s.symptomLabel} (severity ${s.severity}/5)`,
+        category: "Symptom",
+        href: "/log/symptoms",
+      })),
       ...data.recentCheckIns.map((c) => ({
         id: `c-${c.id}`,
         date: c.date,
@@ -184,13 +199,21 @@ export function DashboardView() {
       ...data.recentActivities.map((a) => ({
         id: `a-${a.id}`,
         date: a.date,
-        label: `Movement (${a.durationMinutes} min)`,
+        label: `${a.customLabel || a.activityType.replace("_", " ")} (${a.durationMinutes} min)`,
         category: "Movement",
         href: "/log/activity",
       })),
     ]
       .sort((a, b) => b.date.localeCompare(a.date))
       .slice(0, 5);
+
+    const dialReferenceDays = snapshot.typicalCycleLengthRange
+      ? Math.round(
+          (snapshot.typicalCycleLengthRange.min +
+            snapshot.typicalCycleLengthRange.max) /
+            2
+        )
+      : 35;
 
     return {
       snapshot,
@@ -201,6 +224,7 @@ export function DashboardView() {
       loggedCount,
       upcomingAppointments,
       recentItems,
+      dialReferenceDays,
     };
   }, [data, today]);
 
@@ -208,16 +232,49 @@ export function DashboardView() {
     return <LoadingState label="Loading your daily overview..." />;
   }
 
-  const { snapshot, alerts, enabled, completionByKey, activeTotal, loggedCount } =
-    computed;
+  const {
+    snapshot,
+    alerts,
+    enabled,
+    completionByKey,
+    activeTotal,
+    loggedCount,
+    dialReferenceDays,
+  } = computed;
   const greetingName = data.profile?.displayName
     ? `, ${data.profile.displayName}`
     : "";
+
+  const waterUnit = data.settings?.waterUnit ?? "glasses";
+  const waterStep = waterUnit === "ml" ? 250 : 1;
+  const currentWater = data.todayHydration?.waterCount ?? 0;
+
+  async function handleQuickMood(mood: MoodOption) {
+    await upsertDailyCheckIn({
+      date: today,
+      mood,
+      stressLevel: data?.todayCheckIn?.stressLevel,
+      painScore: data?.todayCheckIn?.painScore,
+      notes: data?.todayCheckIn?.notes,
+    });
+  }
+
+  async function handleWaterDelta(delta: number) {
+    const next = Math.max(0, currentWater + delta);
+    await upsertHydrationLog({
+      date: today,
+      waterCount: next,
+      waterUnit,
+      sugaryDrinks: data?.todayHydration?.sugaryDrinks,
+      notes: data?.todayHydration?.notes,
+    });
+  }
 
   const allQuickCards: {
     key: TrackerModuleKey;
     label: string;
     subtitle: string;
+    logged: boolean;
     href: string;
     icon: typeof Stethoscope;
     tint: string;
@@ -225,15 +282,17 @@ export function DashboardView() {
     {
       key: "symptoms",
       label: "Symptoms",
-      subtitle: completionByKey.symptoms ? "Logged today" : "Log how you feel",
+      subtitle: completionByKey.symptoms ? "Logged today" : "How you feel",
+      logged: completionByKey.symptoms,
       href: "/log/symptoms",
       icon: Stethoscope,
       tint: "bg-rose-soft text-rose-strong",
     },
     {
       key: "nutrition",
-      label: "Nutrition & water",
-      subtitle: completionByKey.nutrition ? "Logged today" : "Meals & hydration",
+      label: "Meals & water",
+      subtitle: completionByKey.nutrition ? "Logged today" : "Food & hydration",
+      logged: completionByKey.nutrition,
       href: "/log/nutrition",
       icon: Utensils,
       tint: "bg-sage-soft text-sage-strong",
@@ -242,6 +301,7 @@ export function DashboardView() {
       key: "activity",
       label: "Movement",
       subtitle: completionByKey.activity ? "Logged today" : "Gentle or active",
+      logged: completionByKey.activity,
       href: "/log/activity",
       icon: Activity,
       tint: "bg-lavender-soft text-lavender-strong",
@@ -250,6 +310,7 @@ export function DashboardView() {
       key: "sleep",
       label: "Sleep",
       subtitle: completionByKey.sleep ? "Logged today" : "Rest & quality",
+      logged: completionByKey.sleep,
       href: "/log/sleep",
       icon: Moon,
       tint: "bg-subtle text-ink",
@@ -259,10 +320,10 @@ export function DashboardView() {
 
   return (
     <div className="space-y-6">
-      {/* Greeting Header (no eyebrow above heading) */}
+      {/* Editorial Greeting Header */}
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-[-0.02em] text-ink sm:text-[28px]">
+          <h1 className="font-serif text-[28px] font-medium leading-tight tracking-[-0.02em] text-ink sm:text-[34px]">
             {getGreeting()}
             {greetingName}
           </h1>
@@ -271,14 +332,13 @@ export function DashboardView() {
               weekday: "long",
               month: "long",
               day: "numeric",
-            })}{" "}
-            &middot; Record only what feels useful today.
+            })}
           </p>
         </div>
         <Button asChild size="sm">
           <Link href="/log">
             <PlusCircle className="h-4 w-4" />
-            Quick check-in
+            Full check-in
           </Link>
         </Button>
       </div>
@@ -293,79 +353,86 @@ export function DashboardView() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
         {/* Left Main Column */}
         <div className="space-y-6 lg:col-span-7 xl:col-span-8">
-          {/* Cycle Snapshot Card */}
-          <Card className="overflow-hidden border-lavender/35 bg-gradient-to-br from-lavender-soft/80 via-surface to-surface">
-            <CardContent className="p-5 lg:p-6">
-              <div className="flex items-start justify-between gap-4">
-                <div className="space-y-1.5">
-                  <div className="flex items-center gap-2">
-                    <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-rose-soft text-rose-strong">
-                      <Droplets className="h-4 w-4" />
-                    </span>
-                    <span className="text-sm font-semibold text-ink">
-                      Your cycle
-                    </span>
-                    {snapshot.isOnPeriodToday ? (
-                      <Badge variant="rose">Period active</Badge>
-                    ) : null}
+          {/* Cycle Hero Card with Visual Arc Dial */}
+          <Card className="overflow-hidden border-lavender/35 bg-gradient-to-br from-lavender-soft/75 via-surface to-surface">
+            <CardContent className="p-5 sm:p-6">
+              <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex items-center gap-4 sm:gap-5">
+                  <CycleArcDial
+                    currentDay={snapshot.currentCycleDay}
+                    referenceDays={dialReferenceDays}
+                    isOnPeriodToday={snapshot.isOnPeriodToday}
+                  />
+
+                  <div className="min-w-0 space-y-1.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-xs font-semibold uppercase tracking-[0.08em] text-lavender-strong">
+                        Your cycle
+                      </span>
+                      {snapshot.isOnPeriodToday ? (
+                        <Badge variant="rose">Period active</Badge>
+                      ) : null}
+                    </div>
+
+                    {snapshot.hasRecordedPeriods &&
+                    snapshot.currentCycleDay !== null ? (
+                      <>
+                        <p className="font-serif text-xl font-medium leading-snug text-ink sm:text-2xl">
+                          Cycle day {snapshot.currentCycleDay}
+                        </p>
+                        <p className="text-xs text-muted">
+                          Started{" "}
+                          {formatDisplayDate(snapshot.latestPeriod!.startDate, {
+                            month: "short",
+                            day: "numeric",
+                          })}
+                        </p>
+                      </>
+                    ) : (
+                      <>
+                        <p className="font-serif text-xl font-medium leading-snug text-ink">
+                          Ready when you are
+                        </p>
+                        <p className="text-xs text-muted">
+                          Log a period start to see your cycle day and personal rhythm.
+                        </p>
+                      </>
+                    )}
+
+                    <div className="flex flex-wrap items-center gap-2 pt-1.5">
+                      {!snapshot.isOnPeriodToday ? (
+                        <Button
+                          size="sm"
+                          variant="rose"
+                          onClick={async () => {
+                            await upsertPeriod({ startDate: today });
+                            setFeedback("Period start logged for today.");
+                          }}
+                        >
+                          Period started
+                        </Button>
+                      ) : null}
+                      <Link
+                        href="/cycle"
+                        className="inline-flex min-h-9 items-center gap-1 rounded-xl border border-border-soft bg-surface/90 px-3 py-1.5 text-xs font-semibold text-lavender-strong transition-colors duration-150 hover:bg-subtle"
+                      >
+                        Open cycle
+                        <ChevronRight className="h-3.5 w-3.5" />
+                      </Link>
+                    </div>
                   </div>
-
-                  {snapshot.hasRecordedPeriods && snapshot.currentCycleDay !== null ? (
-                    <div className="pt-1">
-                      <p className="text-2xl font-bold tracking-[-0.02em] tabular-nums text-ink lg:text-3xl">
-                        Day {snapshot.currentCycleDay}
-                      </p>
-                      <p className="text-xs text-muted">
-                        Since last recorded period start (
-                        {formatDisplayDate(snapshot.latestPeriod!.startDate)})
-                      </p>
-                    </div>
-                  ) : (
-                    <div className="pt-1">
-                      <p className="text-lg font-semibold text-ink">
-                        No cycle dates recorded yet
-                      </p>
-                      <p className="text-xs text-muted">
-                        Log a period start date to view your cycle day and history.
-                      </p>
-                    </div>
-                  )}
-                </div>
-
-                <div className="flex flex-wrap items-center justify-end gap-2">
-                  {!snapshot.isOnPeriodToday ? (
-                    <Button
-                      size="sm"
-                      variant="rose"
-                      onClick={async () => {
-                        await upsertPeriod({ startDate: today });
-                        setFeedback("Period start logged for today.");
-                      }}
-                    >
-                      Period started today
-                    </Button>
-                  ) : null}
-                  <Link
-                    href="/cycle"
-                    className="inline-flex min-h-11 sm:min-h-9 items-center gap-1 rounded-xl bg-surface/90 px-3 py-1.5 text-xs font-semibold text-lavender-strong border border-border-soft hover:bg-subtle transition-colors duration-150"
-                  >
-                    Open cycle
-                    <ChevronRight className="h-3.5 w-3.5" />
-                  </Link>
                 </div>
               </div>
 
-              {/* Qualified Estimate Window — tonal footer strip, no nested double border */}
-              <div className="mt-4 border-t border-border-soft pt-3.5">
+              {/* Compact Estimate Footer Strip */}
+              <div className="mt-5 border-t border-border-soft/80 pt-3.5">
                 {snapshot.estimate.status === "available" &&
                 snapshot.estimate.windowStart &&
                 snapshot.estimate.windowEnd ? (
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <p className="text-xs font-medium text-muted">
-                        Estimated next-period window
-                      </p>
-                      <p className="text-sm font-semibold text-ink">
+                    <p className="text-xs text-muted">
+                      Estimated window:{" "}
+                      <span className="font-semibold text-ink">
                         {formatDisplayDate(snapshot.estimate.windowStart, {
                           month: "short",
                           day: "numeric",
@@ -375,13 +442,13 @@ export function DashboardView() {
                           month: "short",
                           day: "numeric",
                         })}
-                      </p>
-                    </div>
+                      </span>
+                    </p>
                     <button
                       type="button"
                       aria-expanded={showEstimateDetails}
                       onClick={() => setShowEstimateDetails((v) => !v)}
-                      className="inline-flex min-h-9 items-center gap-1 text-xs font-semibold text-lavender-strong underline cursor-pointer"
+                      className="inline-flex min-h-8 items-center gap-1 text-xs font-semibold text-lavender-strong underline cursor-pointer"
                     >
                       <Info className="h-3.5 w-3.5" />
                       {showEstimateDetails ? "Hide details" : "How this is derived"}
@@ -394,7 +461,7 @@ export function DashboardView() {
                 )}
 
                 {showEstimateDetails && snapshot.estimate.status === "available" ? (
-                  <div className="mt-2.5 border-t border-border-soft pt-2.5 text-xs leading-relaxed text-muted space-y-1">
+                  <div className="mt-2.5 space-y-1 border-t border-border-soft pt-2.5 text-xs leading-relaxed text-muted">
                     <p>{snapshot.estimate.explanation}</p>
                     <p>{CLINICAL_COPY.cycleEstimateRule}</p>
                   </div>
@@ -403,32 +470,124 @@ export function DashboardView() {
             </CardContent>
           </Card>
 
-          {/* Quick Log Grid */}
+          {/* 1-Tap Quick Log Strip (Mood + Water right on Home) */}
+          {(enabled.moodStress || enabled.nutrition) ? (
+            <Card>
+              <CardContent className="divide-y divide-border-soft p-4 sm:p-5">
+                {enabled.moodStress ? (
+                  <div className="pb-4 first:pt-0 last:pb-0">
+                    <div className="mb-2.5 flex items-center justify-between">
+                      <span className="text-xs font-semibold text-ink">
+                        How are you feeling right now?
+                      </span>
+                      {data.todayCheckIn?.mood ? (
+                        <span className="text-[11px] font-medium text-sage-strong">
+                          Saved
+                        </span>
+                      ) : null}
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {QUICK_MOODS.map((m) => {
+                        const active = data.todayCheckIn?.mood === m.value;
+                        return (
+                          <button
+                            key={m.value}
+                            type="button"
+                            aria-pressed={active}
+                            onClick={() => handleQuickMood(m.value)}
+                            className={`min-h-10 rounded-full border px-3.5 text-xs font-semibold transition-colors duration-150 cursor-pointer ${
+                              active
+                                ? "border-lavender-strong bg-lavender-strong text-on-accent"
+                                : "border-border-soft bg-canvas text-ink hover:border-lavender/70 hover:bg-subtle/60"
+                            }`}
+                          >
+                            {m.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ) : null}
+
+                {enabled.nutrition ? (
+                  <div className="flex items-center justify-between gap-3 pt-4 first:pt-0">
+                    <div className="flex items-center gap-2.5">
+                      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-sage-soft text-sage-strong">
+                        <GlassWater className="h-4 w-4" />
+                      </span>
+                      <div>
+                        <p className="text-xs font-semibold text-ink">Water today</p>
+                        <p className="text-xs tabular-nums text-muted">
+                          {currentWater}{" "}
+                          {waterUnit === "ml"
+                            ? "ml"
+                            : currentWater === 1
+                              ? "glass"
+                              : "glasses"}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        aria-label={`Decrease water by ${waterStep} ${waterUnit}`}
+                        disabled={currentWater === 0}
+                        onClick={() => handleWaterDelta(-waterStep)}
+                        className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-border-soft bg-canvas text-ink transition-colors hover:bg-subtle disabled:opacity-40 cursor-pointer"
+                      >
+                        <Minus className="h-4 w-4" />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={`Add ${waterStep} ${waterUnit} of water`}
+                        onClick={() => handleWaterDelta(waterStep)}
+                        className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-lavender-strong text-on-accent transition-colors hover:bg-lavender-hover cursor-pointer"
+                      >
+                        <Plus className="h-4 w-4" />
+                      </button>
+                    </div>
+                  </div>
+                ) : null}
+              </CardContent>
+            </Card>
+          ) : null}
+
+          {/* Quick Category Grid */}
           <section aria-label="Quick tracking links">
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-base font-semibold text-ink">
-                Track by category
-              </h2>
+              <h2 className="text-sm font-semibold text-ink">Track by area</h2>
+              {activeTotal > 0 ? (
+                <span className="text-xs tabular-nums text-muted">
+                  {loggedCount}/{activeTotal} logged today
+                </span>
+              ) : null}
             </div>
 
-            <div className="grid grid-cols-2 gap-3 lg:gap-4">
+            <div className="grid grid-cols-2 gap-3 lg:gap-3.5">
               {quickCards.map((item) => {
                 const Icon = item.icon;
                 return (
                   <Link
                     key={item.key}
                     href={item.href}
-                    className="group flex flex-col justify-between rounded-2xl border border-border-soft bg-surface p-4 lg:p-5 transition-colors duration-150 hover:border-lavender/70 hover:bg-subtle/40"
+                    className="group flex flex-col justify-between rounded-2xl border border-border-soft bg-surface p-4 transition-colors duration-150 hover:border-lavender/70 hover:bg-subtle/40"
                   >
                     <div className="flex items-start justify-between">
                       <span
-                        className={`flex h-10 w-10 items-center justify-center rounded-2xl ${item.tint}`}
+                        className={`flex h-10 w-10 items-center justify-center rounded-xl ${item.tint}`}
                       >
                         <Icon className="h-5 w-5" />
                       </span>
-                      <ChevronRight className="h-4 w-4 text-muted transition-transform group-hover:translate-x-0.5" />
+                      {item.logged ? (
+                        <span
+                          className="mt-1 h-2.5 w-2.5 rounded-full bg-sage-strong"
+                          title="Logged today"
+                        />
+                      ) : (
+                        <ChevronRight className="h-4 w-4 text-muted transition-transform group-hover:translate-x-0.5" />
+                      )}
                     </div>
-                    <div className="mt-4">
+                    <div className="mt-3.5">
                       <p className="text-sm font-semibold text-ink">{item.label}</p>
                       <p className="mt-0.5 text-xs text-muted">{item.subtitle}</p>
                     </div>
@@ -439,68 +598,27 @@ export function DashboardView() {
           </section>
         </div>
 
-        {/* Right Companion Rail */}
-        <div className="space-y-6 lg:col-span-5 xl:col-span-4">
-          {/* Daily Logging Progress (Strictly neutral — never a score or streak) */}
-          {activeTotal > 0 ? (
-            <Card>
-              <CardContent className="p-4 lg:p-5">
-                <div className="flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-2.5">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-sage-soft text-sage-strong">
-                      <Sparkles className="h-4 w-4" />
-                    </span>
-                    <div>
-                      <p className="text-sm font-semibold text-ink">Today&apos;s logs</p>
-                      <p className="text-xs text-muted">
-                        {loggedCount} of {activeTotal} optional areas logged today
-                      </p>
-                    </div>
-                  </div>
-                  <Badge variant={loggedCount > 0 ? "sage" : "muted"} className="tabular-nums">
-                    {loggedCount}/{activeTotal}
-                  </Badge>
-                </div>
-                <div
-                  className="mt-3 h-2 w-full overflow-hidden rounded-full bg-subtle"
-                  role="progressbar"
-                  aria-valuenow={loggedCount}
-                  aria-valuemin={0}
-                  aria-valuemax={activeTotal}
-                  aria-label="Optional daily areas logged today"
-                >
-                  <div
-                    className="h-full rounded-full bg-lavender-strong transition-[width] duration-200 ease-out"
-                    style={{
-                      width: `${Math.round((loggedCount / activeTotal) * 100)}%`,
-                    }}
-                  />
-                </div>
-              </CardContent>
-            </Card>
-          ) : null}
-
-          {/* Reminders & Upcoming Appointments */}
+        {/* Right Companion Rail — softer tonal surfaces so focus stays on Cycle + Quick Log */}
+        <div className="space-y-5 lg:col-span-5 xl:col-span-4">
+          {/* Upcoming Appointments / Gentle Reminder */}
           {(data.settings?.reminders.dailyCheckInReminder && !data.todayCheckIn) ||
           computed.upcomingAppointments.length > 0 ? (
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Clock className="h-4 w-4 text-lavender-strong" />
-                  Gentle reminders
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="divide-y divide-border-soft pt-1">
+            <div className="rounded-2xl bg-subtle/60 p-4">
+              <p className="mb-2.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.06em] text-muted">
+                <Clock className="h-3.5 w-3.5 text-lavender-strong" />
+                Upcoming &amp; reminders
+              </p>
+              <div className="divide-y divide-border-soft/80">
                 {data.settings?.reminders.dailyCheckInReminder && !data.todayCheckIn ? (
-                  <div className="flex items-center justify-between gap-3 py-3 first:pt-1 last:pb-1">
+                  <div className="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0">
                     <div>
                       <p className="text-sm font-medium text-ink">Daily check-in</p>
                       <p className="text-xs text-muted">
-                        Optional 1–2 minute note on mood, stress, and symptoms.
+                        Optional note on mood, pain, or stress.
                       </p>
                     </div>
                     <Button asChild size="sm" variant="secondary">
-                      <Link href="/log">Check in</Link>
+                      <Link href="/log">Open</Link>
                     </Button>
                   </div>
                 ) : null}
@@ -508,11 +626,11 @@ export function DashboardView() {
                 {computed.upcomingAppointments.map((appt) => (
                   <div
                     key={appt.id}
-                    className="flex items-center justify-between gap-3 py-3 first:pt-1 last:pb-1"
+                    className="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0"
                   >
                     <div>
                       <p className="text-sm font-medium text-ink">
-                        Appointment: {appt.clinicianName}
+                        {appt.clinicianName}
                       </p>
                       <p className="text-xs text-muted">
                         {formatDisplayDate(appt.date)}
@@ -524,65 +642,76 @@ export function DashboardView() {
                     </Button>
                   </div>
                 ))}
-              </CardContent>
-            </Card>
+              </div>
+            </div>
           ) : null}
 
-          {/* Recent Logs */}
-          <section aria-label="Recent logs">
-            <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-base font-semibold text-ink">Recent logs</h2>
+          {/* Recent Logs — tonal surface without competing borders */}
+          <section aria-label="Recent logs" className="cv-auto">
+            <div className="mb-2.5 flex items-center justify-between">
+              <h2 className="text-sm font-semibold text-ink">Recent activity</h2>
               <Link
                 href="/insights"
                 className="text-xs font-semibold text-lavender-strong hover:underline"
               >
-                View patterns &rarr;
+                Patterns &rarr;
               </Link>
             </div>
 
             {computed.recentItems.length === 0 ? (
               <EmptyState
-                icon={<HeartPulse className="h-6 w-6" />}
-                title="Your log history starts here"
-                description="Record a period, symptom, or quick daily check-in whenever you feel ready. Everything stays private on your device."
+                icon={<HeartPulse className="h-5 w-5" />}
+                title="Your journal starts here"
+                description="Log a period, mood, or symptom whenever you feel ready. Everything stays private on this device."
                 action={
-                  <div className="flex flex-wrap justify-center gap-2">
-                    <Button asChild size="sm">
-                      <Link href="/cycle">
-                        <CalendarDays className="h-4 w-4" />
-                        Log a period
-                      </Link>
-                    </Button>
-                    <Button asChild size="sm" variant="secondary">
-                      <Link href="/log">Quick check-in</Link>
-                    </Button>
-                  </div>
+                  <Button asChild size="sm">
+                    <Link href="/cycle">
+                      <CalendarDays className="h-4 w-4" />
+                      Log a period
+                    </Link>
+                  </Button>
                 }
+                className="border-transparent bg-subtle/50 py-7"
               />
             ) : (
-              <Card>
-                <CardContent className="divide-y divide-border-soft p-0">
-                  {computed.recentItems.map((item) => (
-                    <Link
-                      key={item.id}
-                      href={item.href}
-                      className="flex items-center justify-between gap-3 px-4 py-3.5 hover:bg-subtle/60 first:rounded-t-2xl last:rounded-b-2xl transition-colors duration-150"
-                    >
-                      <div className="min-w-0">
-                        <p className="truncate text-sm font-medium text-ink">
-                          {item.label}
-                        </p>
-                        <p className="text-xs text-muted">
-                          {formatDisplayDate(item.date)}
-                        </p>
-                      </div>
-                      <Badge variant="muted">{item.category}</Badge>
-                    </Link>
-                  ))}
-                </CardContent>
-              </Card>
+              <div className="divide-y divide-border-soft/70 rounded-2xl bg-subtle/55">
+                {computed.recentItems.map((item) => (
+                  <Link
+                    key={item.id}
+                    href={item.href}
+                    className="flex items-center justify-between gap-3 px-4 py-3 transition-colors duration-150 first:rounded-t-2xl last:rounded-b-2xl hover:bg-subtle"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium text-ink">
+                        {item.label}
+                      </p>
+                      <p className="text-xs text-muted">
+                        {formatDisplayDate(item.date)}
+                      </p>
+                    </div>
+                    <Badge variant="muted">{item.category}</Badge>
+                  </Link>
+                ))}
+              </div>
             )}
           </section>
+
+          {/* Compact Doctor Visit Shortcut */}
+          <Link
+            href="/insights/report"
+            className="flex items-center justify-between gap-3 rounded-2xl border border-lavender/30 bg-lavender-soft/45 px-4 py-3.5 transition-colors hover:bg-lavender-soft/70"
+          >
+            <div className="flex items-center gap-2.5">
+              <Sparkles className="h-4 w-4 shrink-0 text-lavender-strong" />
+              <div>
+                <p className="text-sm font-semibold text-ink">Doctor Visit PDF</p>
+                <p className="text-xs text-muted">
+                  Export a clean summary for your clinician
+                </p>
+              </div>
+            </div>
+            <ChevronRight className="h-4 w-4 shrink-0 text-lavender-strong" />
+          </Link>
         </div>
       </div>
     </div>

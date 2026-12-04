@@ -67,7 +67,7 @@ export function OnboardingFlow({
         <CardContent className="p-6">
           <form onSubmit={handleComplete} className="space-y-5">
             <div className="space-y-1.5">
-              <h1 className="text-2xl font-bold tracking-[-0.02em] text-ink">
+              <h1 className="font-serif text-[28px] font-medium leading-tight tracking-[-0.02em] text-ink">
                 A calm space to understand your patterns
               </h1>
               <p className="text-sm leading-relaxed text-muted">

@@ -97,7 +97,7 @@ export function ProfileHubView() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-ink">
+        <h1 className="font-serif text-[28px] font-medium leading-tight tracking-[-0.02em] text-ink sm:text-[32px]">
           Profile &amp; records
         </h1>
         <p className="mt-1 text-sm text-muted">

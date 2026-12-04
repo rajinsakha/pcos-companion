@@ -170,7 +170,7 @@ export function DailyCheckInView() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-ink">Daily check-in</h1>
+          <h1 className="font-serif text-[28px] font-medium leading-tight tracking-[-0.02em] text-ink sm:text-[32px]">Daily check-in</h1>
           <p className="mt-1 text-sm text-muted">
             A calm 1–2 minute snapshot. Every field is optional.
           </p>

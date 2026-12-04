@@ -349,7 +349,7 @@ export function HealthRecordsView() {
             <ArrowLeft className="h-3.5 w-3.5" />
             Back to Profile
           </Link>
-          <h1 className="text-2xl font-bold tracking-tight text-ink">Health records</h1>
+          <h1 className="font-serif text-[28px] font-medium leading-tight tracking-[-0.02em] text-ink sm:text-[32px]">Health records</h1>
           <p className="mt-1 text-sm text-muted">
             Keep lab results, ultrasound notes, clinician-prescribed medications, and
             appointment questions organized in one local place.

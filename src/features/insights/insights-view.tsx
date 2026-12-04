@@ -130,7 +130,7 @@ export function InsightsView() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-ink">Personal insights</h1>
+          <h1 className="font-serif text-[28px] font-medium leading-tight tracking-[-0.02em] text-ink sm:text-[32px]">Personal insights</h1>
           <p className="mt-1 text-sm text-muted">
             Factual patterns from your recorded logs—never causal claims or diagnoses.
           </p>
