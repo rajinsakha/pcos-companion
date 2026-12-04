@@ -20,6 +20,30 @@ export const metadata: Metadata = {
   },
   description: BRAND.description,
   applicationName: BRAND.name,
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    type: "website",
+    url: BRAND.url,
+    siteName: BRAND.name,
+    title: `${BRAND.name} — ${BRAND.subtitle}`,
+    description: BRAND.description,
+    images: [
+      {
+        url: "/icons/icon-512.png",
+        width: 512,
+        height: 512,
+        alt: `${BRAND.name} app icon`,
+      },
+    ],
+  },
+  twitter: {
+    card: "summary",
+    title: `${BRAND.name} — ${BRAND.subtitle}`,
+    description: BRAND.description,
+    images: ["/icons/icon-512.png"],
+  },
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,

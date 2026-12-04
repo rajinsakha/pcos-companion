@@ -1,26 +1,16 @@
-// PCOS Companion Service Worker — App Shell Only
+// Niko Service Worker — Minimal App Shell Only
 // Privacy rule: NEVER cache private user health data or API responses in Cache API.
 // User records live exclusively in IndexedDB via Dexie.js.
 
-const CACHE_VERSION = "pcos-companion-shell-v1";
+const CACHE_VERSION = "pcos-companion-shell-v2";
+// Keep initial install lightweight for low-end phones on slow networks;
+// other routes are cached automatically on first visit by the fetch handler.
 const APP_SHELL_URLS = [
   "/",
-  "/cycle",
-  "/log",
-  "/log/symptoms",
-  "/log/nutrition",
-  "/log/activity",
-  "/log/sleep",
-  "/insights",
-  "/insights/report",
-  "/profile",
-  "/profile/records",
-  "/profile/settings",
   "/offline.html",
   "/manifest.webmanifest",
+  "/icons/logo.svg",
   "/icons/icon-192.png",
-  "/icons/icon-512.png",
-  "/icons/apple-touch-icon.png",
 ];
 
 self.addEventListener("install", (event) => {

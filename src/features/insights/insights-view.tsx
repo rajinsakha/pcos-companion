@@ -257,7 +257,7 @@ export function InsightsView() {
       </Card>
 
       {/* Pain Intensity Trend (preserves gaps via connectNulls={false}) */}
-      <Card>
+      <Card className="cv-auto">
         <CardHeader>
           <CardTitle>Pain intensity over time (0–10)</CardTitle>
           <CardDescription>
@@ -340,7 +340,7 @@ export function InsightsView() {
       </Card>
 
       {/* Most-Recorded Symptoms + Non-Causal Co-occurrence */}
-      <Card>
+      <Card className="cv-auto">
         <CardHeader>
           <CardTitle>Most-recorded symptoms</CardTitle>
           <CardDescription>
@@ -408,7 +408,7 @@ export function InsightsView() {
       </Card>
 
       {/* Lifestyle Summary & Sleep Chart */}
-      <Card>
+      <Card className="cv-auto">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Sparkles className="h-4 w-4 text-lavender-strong" />
@@ -518,7 +518,7 @@ export function InsightsView() {
       </div>
 
       {/* Health Records Snapshot + Doctor Visit CTA */}
-      <Card className="border-lavender/40 bg-lavender-soft/45">
+      <Card className="cv-auto border-lavender/40 bg-lavender-soft/45">
         <CardContent className="flex flex-wrap items-center justify-between gap-4 p-5">
           <div className="space-y-1">
             <h2 className="text-base font-semibold text-ink">
