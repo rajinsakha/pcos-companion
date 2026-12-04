@@ -232,6 +232,7 @@ export function ActivityTrackerView() {
                 <Input
                   id="act-duration"
                   type="number"
+                  inputMode="numeric"
                   required
                   min={1}
                   max={1440}

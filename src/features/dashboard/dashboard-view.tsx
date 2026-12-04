@@ -411,6 +411,25 @@ export function DashboardView() {
                         >
                           Period started
                         </Button>
+                      ) : snapshot.latestPeriod && !snapshot.latestPeriod.endDate ? (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={async () => {
+                            const active = snapshot.latestPeriod!;
+                            await upsertPeriod(
+                              {
+                                startDate: active.startDate,
+                                endDate: today,
+                                notes: active.notes,
+                              },
+                              active.id
+                            );
+                            setFeedback("Period end logged for today.");
+                          }}
+                        >
+                          Period ended
+                        </Button>
                       ) : null}
                       <Link
                         href="/cycle"
@@ -481,7 +500,11 @@ export function DashboardView() {
                         How are you feeling right now?
                       </span>
                       {data.todayCheckIn?.mood ? (
-                        <span className="text-[11px] font-medium text-sage-strong">
+                        <span
+                          role="status"
+                          aria-live="polite"
+                          className="text-[11px] font-medium text-sage-strong"
+                        >
                           Saved
                         </span>
                       ) : null}

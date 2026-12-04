@@ -15,7 +15,7 @@ import {
   BUILT_IN_SYMPTOMS,
   SYMPTOM_CATEGORIES,
 } from "@/constants/tracking-options";
-import { formatDisplayDate, getTodayIsoDate } from "@/lib/calculations/dates";
+import { addDays, formatDisplayDate, getTodayIsoDate } from "@/lib/calculations/dates";
 import {
   addCustomCatalogItem,
   deleteClinicalConcern,
@@ -111,16 +111,17 @@ export function SymptomTrackerView() {
   const [error, setError] = useState<string | null>(null);
 
   const data = useLiveQuery(async () => {
+    const safetyWindowStart = addDays(today, -30);
     const [periods, bleedingLogs, symptomEntries, clinicalConcerns, customItems] =
       await Promise.all([
         db.periods.toArray(),
-        db.bleedingLogs.toArray(),
+        db.bleedingLogs.where("date").aboveOrEqual(safetyWindowStart).toArray(),
         db.symptomEntries.toArray(),
         db.clinicalConcerns.toArray(),
         db.customCatalog.where("kind").equals("symptom").toArray(),
       ]);
     return { periods, bleedingLogs, symptomEntries, clinicalConcerns, customItems };
-  }, []);
+  }, [today]);
 
   const computed = useMemo(() => {
     if (!data) return null;
@@ -568,6 +569,7 @@ export function SymptomTrackerView() {
                 <Input
                   id="sym-duration"
                   type="number"
+                  inputMode="numeric"
                   min={1}
                   max={20160}
                   placeholder="e.g. 45"

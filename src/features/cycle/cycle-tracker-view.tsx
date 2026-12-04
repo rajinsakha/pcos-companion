@@ -20,7 +20,7 @@ import {
   computeCycleSnapshot,
   isDateInAnyPeriod,
 } from "@/lib/calculations/cycle";
-import { formatDisplayDate, getTodayIsoDate } from "@/lib/calculations/dates";
+import { addDays, formatDisplayDate, getTodayIsoDate } from "@/lib/calculations/dates";
 import {
   deleteBleedingLog,
   deletePeriod,
@@ -106,16 +106,17 @@ export function CycleTrackerView() {
   const [error, setError] = useState<string | null>(null);
 
   const data = useLiveQuery(async () => {
+    const safetyWindowStart = addDays(today, -30);
     const [settings, periods, bleedingLogs, symptomEntries, clinicalConcerns] =
       await Promise.all([
         db.settings.get(DEFAULT_SETTINGS_ID),
         db.periods.toArray(),
         db.bleedingLogs.toArray(),
-        db.symptomEntries.toArray(),
+        db.symptomEntries.where("date").aboveOrEqual(safetyWindowStart).toArray(),
         db.clinicalConcerns.toArray(),
       ]);
     return { settings, periods, bleedingLogs, symptomEntries, clinicalConcerns };
-  }, []);
+  }, [today]);
 
   const computed = useMemo(() => {
     if (!data) return null;

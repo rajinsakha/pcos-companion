@@ -184,6 +184,7 @@ export function SleepTrackerView() {
                 <Input
                   id="sleep-hours"
                   type="number"
+                  inputMode="decimal"
                   step="0.25"
                   min={0}
                   max={24}
@@ -228,6 +229,7 @@ export function SleepTrackerView() {
               <Input
                 id="sleep-interruptions"
                 type="number"
+                inputMode="numeric"
                 min={0}
                 max={30}
                 value={interruptions}

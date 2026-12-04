@@ -20,6 +20,7 @@ import {
   Upload,
 } from "lucide-react";
 import { BRAND } from "@/config/brand";
+import { getTodayIsoDate } from "@/lib/calculations/dates";
 import { CLINICAL_COPY, CLINICAL_REFERENCES } from "@/constants/clinical-copy";
 import { TRACKER_MODULES } from "@/constants/tracking-options";
 import {
@@ -144,7 +145,7 @@ export function SettingsView() {
       const blob = new Blob([JSON.stringify(envelope, null, 2)], {
         type: "application/json",
       });
-      const dateStamp = new Date().toISOString().slice(0, 10);
+      const dateStamp = getTodayIsoDate();
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;

@@ -17,7 +17,7 @@ import {
   QUICK_CHECKIN_SYMPTOM_KEYS,
   STRESS_LEVELS,
 } from "@/constants/tracking-options";
-import { formatDisplayDate, getTodayIsoDate } from "@/lib/calculations/dates";
+import { addDays, formatDisplayDate, getTodayIsoDate } from "@/lib/calculations/dates";
 import { deleteSymptomEntry, saveSymptomEntry, upsertDailyCheckIn } from "@/lib/db/repositories";
 import { DEFAULT_SETTINGS_ID, db } from "@/lib/db/schema";
 import { evaluateSafetyAlerts } from "@/lib/safety/rules";
@@ -46,14 +46,15 @@ export function DailyCheckInView() {
   const [error, setError] = useState<string | null>(null);
 
   const data = useLiveQuery(async () => {
+    const safetyWindowStart = addDays(getTodayIsoDate(), -30);
     const [settings, checkIn, daySymptoms, periods, bleedingLogs, symptomEntries, clinicalConcerns] =
       await Promise.all([
         db.settings.get(DEFAULT_SETTINGS_ID),
         db.dailyCheckIns.where("date").equals(date).first(),
         db.symptomEntries.where("date").equals(date).toArray(),
         db.periods.toArray(),
-        db.bleedingLogs.toArray(),
-        db.symptomEntries.toArray(),
+        db.bleedingLogs.where("date").aboveOrEqual(safetyWindowStart).toArray(),
+        db.symptomEntries.where("date").aboveOrEqual(safetyWindowStart).toArray(),
         db.clinicalConcerns.toArray(),
       ]);
     return { settings, checkIn, daySymptoms, periods, bleedingLogs, symptomEntries, clinicalConcerns };
