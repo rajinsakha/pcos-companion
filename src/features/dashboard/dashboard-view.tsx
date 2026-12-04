@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 import { CLINICAL_COPY } from "@/constants/clinical-copy";
 import { computeCycleSnapshot } from "@/lib/calculations/cycle";
-import { formatDisplayDate, getTodayIsoDate } from "@/lib/calculations/dates";
+import { addDays, formatDisplayDate, getTodayIsoDate } from "@/lib/calculations/dates";
 import { upsertPeriod } from "@/lib/db/repositories";
 import { DEFAULT_PROFILE_ID, DEFAULT_SETTINGS_ID, db } from "@/lib/db/schema";
 import { evaluateSafetyAlerts } from "@/lib/safety/rules";
@@ -43,12 +43,14 @@ export function DashboardView() {
   const [feedback, setFeedback] = useState<string | null>(null);
 
   const data = useLiveQuery(async () => {
+    const safetyWindowStart = addDays(today, -30);
     const [
       profile,
       settings,
       periods,
       bleedingLogs,
       symptomEntries,
+      recentSymptoms,
       clinicalConcerns,
       todayCheckIn,
       todayMeals,
@@ -64,8 +66,9 @@ export function DashboardView() {
       db.profile.get(DEFAULT_PROFILE_ID),
       db.settings.get(DEFAULT_SETTINGS_ID),
       db.periods.toArray(),
-      db.bleedingLogs.toArray(),
-      db.symptomEntries.toArray(),
+      db.bleedingLogs.where("date").aboveOrEqual(safetyWindowStart).toArray(),
+      db.symptomEntries.where("date").aboveOrEqual(safetyWindowStart).toArray(),
+      db.symptomEntries.orderBy("date").reverse().limit(4).toArray(),
       db.clinicalConcerns.toArray(),
       db.dailyCheckIns.where("date").equals(today).first(),
       db.mealEntries.where("date").equals(today).toArray(),
@@ -84,6 +87,7 @@ export function DashboardView() {
       periods,
       bleedingLogs,
       symptomEntries,
+      recentSymptoms,
       clinicalConcerns,
       todayCheckIn,
       todayMeals,
@@ -149,11 +153,7 @@ export function DashboardView() {
         category: "Cycle",
         href: "/cycle",
       })),
-      ...data.symptomEntries
-        .slice()
-        .sort((a, b) => b.date.localeCompare(a.date))
-        .slice(0, 4)
-        .map((s) => ({
+      ...data.recentSymptoms.map((s) => ({
           id: `s-${s.id}`,
           date: s.date,
           label: `${s.symptomLabel} (severity ${s.severity}/5)`,

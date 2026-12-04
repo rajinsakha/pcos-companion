@@ -216,12 +216,14 @@ export function InsightsView() {
                       name="Cycle length (days)"
                       fill="var(--brand-lavender-strong)"
                       radius={[6, 6, 0, 0]}
+                      isAnimationActive={false}
                     />
                     <Bar
                       dataKey="periodDurationDays"
                       name="Period duration (days)"
                       fill="var(--accent-rose)"
                       radius={[6, 6, 0, 0]}
+                      isAnimationActive={false}
                     />
                   </BarChart>
                 </ResponsiveContainer>
@@ -303,6 +305,7 @@ export function InsightsView() {
                       strokeWidth={2.5}
                       dot={{ r: 3, fill: "var(--accent-rose-strong)" }}
                       connectNulls={false}
+                      isAnimationActive={false}
                     />
                   </LineChart>
                 </ResponsiveContainer>
@@ -479,6 +482,7 @@ export function InsightsView() {
                       strokeWidth={2.5}
                       dot={{ r: 3, fill: "var(--brand-lavender-strong)" }}
                       connectNulls={false}
+                      isAnimationActive={false}
                     />
                   </LineChart>
                 </ResponsiveContainer>

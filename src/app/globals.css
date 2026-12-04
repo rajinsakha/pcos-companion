@@ -147,13 +147,24 @@ body {
 }
 
 h1,
-h2,
-h3 {
+h2 {
   text-wrap: balance;
 }
 
-p {
-  text-wrap: pretty;
+/* Instant tap response on mobile browsers (no double-tap zoom delay) */
+button,
+a,
+input,
+select,
+textarea,
+[role="button"] {
+  touch-action: manipulation;
+}
+
+/* Skip layout/paint for off-screen cards on low-end mobile devices */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 180px;
 }
 
 a {

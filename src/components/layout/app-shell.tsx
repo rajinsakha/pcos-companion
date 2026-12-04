@@ -237,7 +237,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {/* Main Column */}
         <div className="flex min-w-0 flex-1 flex-col">
           {/* Mobile Header */}
-          <header className="print-hide safe-top sticky top-0 z-30 flex items-center justify-between border-b border-border-soft bg-canvas/95 px-4 py-2.5 backdrop-blur-sm md:hidden">
+          <header className="print-hide safe-top sticky top-0 z-30 flex items-center justify-between border-b border-border-soft bg-canvas px-4 py-2.5 [contain:layout_style] md:hidden">
             <Link href="/" className="flex items-center gap-2">
               <BrandLogo size={32} />
               <div className="leading-tight">
@@ -285,7 +285,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Mobile 5-Tab Bottom Navigation */}
       <nav
         aria-label="Mobile navigation"
-        className="print-hide safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-border-soft bg-surface/95 px-2 pt-1.5 backdrop-blur-md md:hidden"
+        className="print-hide safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-border-soft bg-surface px-2 pt-1.5 [contain:layout_style] md:hidden"
       >
         <div className="mx-auto grid max-w-md grid-cols-5 items-end gap-1">
           {PRIMARY_TABS.map((item) => {
